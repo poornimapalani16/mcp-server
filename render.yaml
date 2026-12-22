@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: academic-review-mcp
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py --transport http
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: MCP_API_KEY
+        generateValue: true

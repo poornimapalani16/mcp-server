@@ -1,0 +1,495 @@
+7/7 Inspector checks passed over stdio.
+
+=== PASS: connect and discover tools (exit 0) ===
+{
+  "tools": [
+    {
+      "name": "analyze_document",
+      "description": "Detect required, missing and thin sections, word count and citations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Full plain-text or Markdown document.",
+            "title": "Text",
+            "type": "string"
+          },
+          "document_type": {
+            "default": "research_paper",
+            "description": "Which rubric to apply.",
+            "enum": [
+              "research_paper",
+              "project_report",
+              "essay"
+            ],
+            "title": "Document Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "analyze_documentArguments"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "word_count": {
+            "title": "Word Count",
+            "type": "integer"
+          },
+          "is_short": {
+            "title": "Is Short",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/$defs/Section"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "missing_sections": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Sections",
+            "type": "array"
+          },
+          "thin_sections": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Thin Sections",
+            "type": "array"
+          },
+          "in_text_citations": {
+            "title": "In Text Citations",
+            "type": "integer"
+          },
+          "reference_entries": {
+            "title": "Reference Entries",
+            "type": "integer"
+          },
+          "limitations": {
+            "default": "Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism.",
+            "title": "Limitations",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_type",
+          "word_count",
+          "is_short",
+          "sections",
+          "missing_sections",
+          "thin_sections",
+          "in_text_citations",
+          "reference_entries"
+        ],
+        "$defs": {
+          "Section": {
+            "properties": {
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "present": {
+                "title": "Present",
+                "type": "boolean"
+              },
+              "word_count": {
+                "title": "Word Count",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "present",
+              "word_count"
+            ],
+            "title": "Section",
+            "type": "object"
+          }
+        },
+        "title": "Analysis"
+      }
+    },
+    {
+      "name": "generate_improvement_suggestions",
+      "description": "Give prioritised, rule-based suggestions for improving an academic document.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Full plain-text or Markdown document.",
+            "title": "Text",
+            "type": "string"
+          },
+          "document_type": {
+            "default": "research_paper",
+            "description": "Which rubric to apply.",
+            "enum": [
+              "research_paper",
+              "project_report",
+              "essay"
+            ],
+            "title": "Document Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "generate_improvement_suggestionsArguments"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/$defs/Suggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "limitations": {
+            "default": "Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism.",
+            "title": "Limitations",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_type",
+          "total",
+          "suggestions"
+        ],
+        "$defs": {
+          "Suggestion": {
+            "properties": {
+              "priority": {
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "title": "Priority",
+                "type": "string"
+              },
+              "area": {
+                "title": "Area",
+                "type": "string"
+              },
+              "suggestion": {
+                "title": "Suggestion",
+                "type": "string"
+              }
+            },
+            "required": [
+              "priority",
+              "area",
+              "suggestion"
+            ],
+            "title": "Suggestion",
+            "type": "object"
+          }
+        },
+        "title": "Suggestions"
+      }
+    },
+    {
+      "name": "calculate_document_score",
+      "description": "Score completeness from 0 to 100 (sections 70, length 20, citations 10).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Full plain-text or Markdown document.",
+            "title": "Text",
+            "type": "string"
+          },
+          "document_type": {
+            "default": "research_paper",
+            "description": "Which rubric to apply.",
+            "enum": [
+              "research_paper",
+              "project_report",
+              "essay"
+            ],
+            "title": "Document Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "calculate_document_scoreArguments"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "document_type": {
+            "title": "Document Type",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "string"
+          },
+          "section_points": {
+            "title": "Section Points",
+            "type": "number"
+          },
+          "length_points": {
+            "title": "Length Points",
+            "type": "number"
+          },
+          "citation_points": {
+            "title": "Citation Points",
+            "type": "number"
+          },
+          "limitations": {
+            "default": "Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism.",
+            "title": "Limitations",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_type",
+          "score",
+          "rating",
+          "section_points",
+          "length_points",
+          "citation_points"
+        ],
+        "title": "Score"
+      }
+    }
+  ]
+}
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@modelcontextprotocol/inspector@2.20.0',
+npm warn EBADENGINE   required: { node: '^22.23.4 || ^24.22.1 || >=26.12.1' },
+npm warn EBADENGINE   current: { node: 'v24.13.1', npm: '11.8.0' }
+npm warn EBADENGINE }
+Processing request of type ListToolsRequest
+
+=== PASS: run analyze_document (exit 0) ===
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"document_type\": \"research_paper\",\n  \"word_count\": 7,\n  \"is_short\": true,\n  \"sections\": [\n    {\n      \"name\": \"Abstract\",\n      \"present\": true,\n      \"word_count\": 6\n    },\n    {\n      \"name\": \"Introduction\",\n      \"present\": false,\n      \"word_count\": 0\n    },\n    {\n      \"name\": \"Literature Review\",\n      \"present\": false,\n      \"word_count\": 0\n    },\n    {\n      \"name\": \"Methodology\",\n      \"present\": false,\n      \"word_count\": 0\n    },\n    {\n      \"name\": \"Results\",\n      \"present\": false,\n      \"word_count\": 0\n    },\n    {\n      \"name\": \"Discussion\",\n      \"present\": false,\n      \"word_count\": 0\n    },\n    {\n      \"name\": \"Conclusion\",\n      \"present\": false,\n      \"word_count\": 0\n    },\n    {\n      \"name\": \"References\",\n      \"present\": false,\n      \"word_count\": 0\n    }\n  ],\n  \"missing_sections\": [\n    \"Introduction\",\n    \"Literature Review\",\n    \"Methodology\",\n    \"Results\",\n    \"Discussion\",\n    \"Conclusion\",\n    \"References\"\n  ],\n  \"thin_sections\": [\n    \"Abstract\"\n  ],\n  \"in_text_citations\": 1,\n  \"reference_entries\": 0,\n  \"limitations\": \"Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "document_type": "research_paper",
+    "word_count": 7,
+    "is_short": true,
+    "sections": [
+      {
+        "name": "Abstract",
+        "present": true,
+        "word_count": 6
+      },
+      {
+        "name": "Introduction",
+        "present": false,
+        "word_count": 0
+      },
+      {
+        "name": "Literature Review",
+        "present": false,
+        "word_count": 0
+      },
+      {
+        "name": "Methodology",
+        "present": false,
+        "word_count": 0
+      },
+      {
+        "name": "Results",
+        "present": false,
+        "word_count": 0
+      },
+      {
+        "name": "Discussion",
+        "present": false,
+        "word_count": 0
+      },
+      {
+        "name": "Conclusion",
+        "present": false,
+        "word_count": 0
+      },
+      {
+        "name": "References",
+        "present": false,
+        "word_count": 0
+      }
+    ],
+    "missing_sections": [
+      "Introduction",
+      "Literature Review",
+      "Methodology",
+      "Results",
+      "Discussion",
+      "Conclusion",
+      "References"
+    ],
+    "thin_sections": [
+      "Abstract"
+    ],
+    "in_text_citations": 1,
+    "reference_entries": 0,
+    "limitations": "Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism."
+  },
+  "isError": false
+}
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+
+=== PASS: run generate_improvement_suggestions (exit 0) ===
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"document_type\": \"research_paper\",\n  \"total\": 9,\n  \"suggestions\": [\n    {\n      \"priority\": \"high\",\n      \"area\": \"Introduction\",\n      \"suggestion\": \"Add the missing 'Introduction' section. State the context, the problem and why it matters.\"\n    },\n    {\n      \"priority\": \"high\",\n      \"area\": \"Literature Review\",\n      \"suggestion\": \"Add the missing 'Literature Review' section. Compare relevant prior work and identify the gap you address.\"\n    },\n    {\n      \"priority\": \"high\",\n      \"area\": \"Methodology\",\n      \"suggestion\": \"Add the missing 'Methodology' section. Explain data, tools and procedure so others can repeat the work.\"\n    },\n    {\n      \"priority\": \"high\",\n      \"area\": \"Results\",\n      \"suggestion\": \"Add the missing 'Results' section. Report findings with figures or tables, without overstating them.\"\n    },\n    {\n      \"priority\": \"high\",\n      \"area\": \"Discussion\",\n      \"suggestion\": \"Add the missing 'Discussion' section. Interpret the findings, compare with prior work and state limitations.\"\n    },\n    {\n      \"priority\": \"high\",\n      \"area\": \"Conclusion\",\n      \"suggestion\": \"Add the missing 'Conclusion' section. Answer the research question and suggest future work.\"\n    },\n    {\n      \"priority\": \"high\",\n      \"area\": \"References\",\n      \"suggestion\": \"Add the missing 'References' section. List every cited source in one consistent citation style.\"\n    },\n    {\n      \"priority\": \"medium\",\n      \"area\": \"Abstract\",\n      \"suggestion\": \"Expand 'Abstract' (under 30 words). Summarise the problem, method, main result and conclusion.\"\n    },\n    {\n      \"priority\": \"high\",\n      \"area\": \"Length\",\n      \"suggestion\": \"Document has 7 words; the rubric target is 1500.\"\n    }\n  ],\n  \"limitations\": \"Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "document_type": "research_paper",
+    "total": 9,
+    "suggestions": [
+      {
+        "priority": "high",
+        "area": "Introduction",
+        "suggestion": "Add the missing 'Introduction' section. State the context, the problem and why it matters."
+      },
+      {
+        "priority": "high",
+        "area": "Literature Review",
+        "suggestion": "Add the missing 'Literature Review' section. Compare relevant prior work and identify the gap you address."
+      },
+      {
+        "priority": "high",
+        "area": "Methodology",
+        "suggestion": "Add the missing 'Methodology' section. Explain data, tools and procedure so others can repeat the work."
+      },
+      {
+        "priority": "high",
+        "area": "Results",
+        "suggestion": "Add the missing 'Results' section. Report findings with figures or tables, without overstating them."
+      },
+      {
+        "priority": "high",
+        "area": "Discussion",
+        "suggestion": "Add the missing 'Discussion' section. Interpret the findings, compare with prior work and state limitations."
+      },
+      {
+        "priority": "high",
+        "area": "Conclusion",
+        "suggestion": "Add the missing 'Conclusion' section. Answer the research question and suggest future work."
+      },
+      {
+        "priority": "high",
+        "area": "References",
+        "suggestion": "Add the missing 'References' section. List every cited source in one consistent citation style."
+      },
+      {
+        "priority": "medium",
+        "area": "Abstract",
+        "suggestion": "Expand 'Abstract' (under 30 words). Summarise the problem, method, main result and conclusion."
+      },
+      {
+        "priority": "high",
+        "area": "Length",
+        "suggestion": "Document has 7 words; the rubric target is 1500."
+      }
+    ],
+    "limitations": "Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism."
+  },
+  "isError": false
+}
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+
+=== PASS: run calculate_document_score (exit 0) ===
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\n  \"document_type\": \"research_paper\",\n  \"score\": 10,\n  \"rating\": \"Incomplete\",\n  \"section_points\": 4.4,\n  \"length_points\": 0.1,\n  \"citation_points\": 5.0,\n  \"limitations\": \"Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism.\"\n}"
+    }
+  ],
+  "structuredContent": {
+    "document_type": "research_paper",
+    "score": 10,
+    "rating": "Incomplete",
+    "section_points": 4.4,
+    "length_points": 0.1,
+    "citation_points": 5,
+    "limitations": "Rule-based checks only (no AI). Detects English headings and counts words; it does not judge accuracy, argument quality, originality or plagiarism."
+  },
+  "isError": false
+}
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+
+=== PASS: reject empty text (exit 5) ===
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error executing tool analyze_document: text is empty. Provide the document content."
+    }
+  ],
+  "isError": true
+}
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"error":{"code":"tool_is_error","message":"Tool 'analyze_document' returned isError:true."}}
+
+=== PASS: reject missing argument (exit 5) ===
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error executing tool analyze_document: 1 validation error for analyze_documentArguments\ntext\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+    }
+  ],
+  "isError": true
+}
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"error":{"code":"tool_is_error","message":"Tool 'analyze_document' returned isError:true."}}
+
+=== PASS: reject unknown document type (exit 5) ===
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error executing tool analyze_document: 1 validation error for analyze_documentArguments\ndocument_type\n  Input should be 'research_paper', 'project_report' or 'essay' [type=literal_error, input_value='thesis', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+    }
+  ],
+  "isError": true
+}
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+{"error":{"code":"tool_is_error","message":"Tool 'analyze_document' returned isError:true."}}
